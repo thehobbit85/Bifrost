@@ -12,6 +12,11 @@
     <string name="action_add">Add</string>
     <string name="action_replace">Replace everything</string>
 
+    <string name="step_resolution_label">STEP RESOLUTION</string>
+    <string name="step_resolution_default">%1$d%% (default)</string>
+    <string name="step_resolution_value">%1$d%%</string>
+    <string name="step_resolution_hint">More steps smooth the animation at the same speed and may use more power.</string>
+
     <!-- Delete all presets / confirmation -->
     <string name="delete_all_presets_title">Delete all presets</string>
     <string name="delete_all_presets_body">This will permanently delete every preset and cannot be undone.</string>

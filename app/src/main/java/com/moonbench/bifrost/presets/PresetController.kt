@@ -17,6 +17,7 @@ import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import com.moonbench.bifrost.animations.FadeTransitionAnimation
 import com.moonbench.bifrost.animations.LedAnimationType
+import com.moonbench.bifrost.animations.StepResolution
 import com.moonbench.bifrost.tools.PerformanceProfile
 import com.moonbench.bifrost.ui.DeletePresetDialog
 import com.moonbench.bifrost.ui.BifrostAlertDialog
@@ -276,6 +277,7 @@ class PresetController(
             current.fadeEndRightColor != selectedPreset.fadeEndRightColor ||
             current.brightness != selectedPreset.brightness ||
             current.speed != selectedPreset.speed ||
+            current.stepResolution != selectedPreset.stepResolution ||
             current.smoothness != selectedPreset.smoothness ||
             current.sensitivity != selectedPreset.sensitivity ||
             current.saturationBoost != selectedPreset.saturationBoost ||
@@ -383,6 +385,7 @@ class PresetController(
                     fadeEndRightColor = obj.optInt("fadeEndRightColor", obj.optInt("fadeEndColor", FadeTransitionAnimation.DEFAULT_END_COLOR)),
                     brightness = obj.optInt("brightness", 255),
                     speed = obj.optDouble("speed", 0.5).toFloat(),
+                    stepResolution = StepResolution.fromJson(obj),
                     smoothness = obj.optDouble("smoothness", 0.5).toFloat(),
                     sensitivity = obj.optDouble("sensitivity", 0.5).toFloat(),
                     saturationBoost = obj.optDouble("saturationBoost", 0.0).toFloat(),
@@ -425,6 +428,7 @@ class PresetController(
             obj.put("fadeEndRightColor", preset.fadeEndRightColor)
             obj.put("brightness", preset.brightness)
             obj.put("speed", preset.speed.toDouble())
+            obj.put(StepResolution.KEY, preset.stepResolution.percent)
             obj.put("smoothness", preset.smoothness.toDouble())
             obj.put("sensitivity", preset.sensitivity.toDouble())
             obj.put("saturationBoost", preset.saturationBoost.toDouble())

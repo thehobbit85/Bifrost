@@ -57,10 +57,11 @@ class RainbowAnimation(
                 rightBottom = true
             )
 
+            val timing = stepResolution
             val speedFactor = 0.5f + 4.5f * speed
-            hue = (hue + speedFactor) % 360f
+            hue = (hue + speedFactor * timing.scale.toFloat()) % 360f
 
-            handler.postDelayed(this, adjustedAnimationDelay(30L, targetBrightness))
+            handler.postDelayed(this, stepDelayMs(30L, targetBrightness, timing))
         }
     }
 

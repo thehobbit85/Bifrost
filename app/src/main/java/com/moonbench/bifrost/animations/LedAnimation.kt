@@ -17,6 +17,10 @@ abstract class LedAnimation(protected val ledController: LedController) {
     abstract val type: LedAnimationType
     abstract val needsColorSelection: Boolean
 
+    @Volatile
+    var stepResolution = StepResolution.DEFAULT
+    private val stepClock = StepClock()
+
     abstract fun start()
     abstract fun stop()
 
@@ -39,27 +43,20 @@ abstract class LedAnimation(protected val ledController: LedController) {
         return (corrected * 255f).roundToInt().coerceIn(0, 255)
     }
 
-    protected fun lerpInt(from: Int, to: Int, factor: Float): Int {
-        if (from == to) return from.coerceIn(0, 255)
-        val f = factor.coerceIn(0f, 1f)
-        val raw = from + (to - from) * f
-        val result = if (abs(to - raw) < 1f) to else raw.roundToInt()
-        return result.coerceIn(0, 255)
-    }
+    protected fun lerpInt(from: Int, to: Int, factor: Float): Int =
+        StepResolution.DEFAULT.interpolateChannel(from, to, factor)
 
-    protected fun lerpBrightnessInt(from: Int, to: Int, factor: Float): Int {
+    protected fun lerpBrightnessInt(
+        from: Int, to: Int, factor: Float, resolution: StepResolution = StepResolution.DEFAULT
+    ): Int {
         val isThorLowBrightnessRange =
             DeviceInfo.isAynThor &&
                 (from <= THOR_LOW_BRIGHTNESS_THRESHOLD || to <= THOR_LOW_BRIGHTNESS_THRESHOLD)
 
-        val adjustedFactor = if (isThorLowBrightnessRange) {
-            (factor * THOR_LOW_BRIGHTNESS_SPEED_MULTIPLIER).coerceAtMost(0.92f)
-        } else {
-            factor
-        }
-
+        if (!isThorLowBrightnessRange) return resolution.interpolateChannel(from, to, factor)
+        val adjustedFactor = (factor * THOR_LOW_BRIGHTNESS_SPEED_MULTIPLIER).coerceAtMost(0.92f)
         val interpolated = lerpInt(from, to, adjustedFactor)
-        if (!isThorLowBrightnessRange || from == to) return interpolated
+        if (from == to) return interpolated
 
         if (interpolated == from) {
             val distance = abs(to - from)
@@ -82,15 +79,20 @@ abstract class LedAnimation(protected val ledController: LedController) {
         return baseDelayMs
     }
 
+    protected fun stepDelayMs(baseMs: Long, brightness: Int, resolution: StepResolution): Long =
+        adjustedAnimationDelay(stepClock.nextDelayMs(baseMs, resolution), brightness)
+
     protected fun lerpFloat(from: Float, to: Float, factor: Float): Float {
         val f = factor.coerceIn(0f, 1f)
         return from + (to - from) * f
     }
 
-    protected fun lerpColor(from: Int, to: Int, factor: Float): Int {
-        val r = lerpInt(Color.red(from), Color.red(to), factor)
-        val g = lerpInt(Color.green(from), Color.green(to), factor)
-        val b = lerpInt(Color.blue(from), Color.blue(to), factor)
+    protected fun lerpColor(
+        from: Int, to: Int, factor: Float, resolution: StepResolution = StepResolution.DEFAULT
+    ): Int {
+        val r = resolution.interpolateChannel(Color.red(from), Color.red(to), factor)
+        val g = resolution.interpolateChannel(Color.green(from), Color.green(to), factor)
+        val b = resolution.interpolateChannel(Color.blue(from), Color.blue(to), factor)
         return Color.rgb(r, g, b)
     }
 

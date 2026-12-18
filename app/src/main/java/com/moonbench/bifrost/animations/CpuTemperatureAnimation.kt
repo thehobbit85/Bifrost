@@ -50,32 +50,30 @@ class CpuTemperatureAnimation(
     private var currentBrightness: Int = 255
     private var targetColor: Int = TEMP_POINTS.first().color
     private var currentColor: Int = TEMP_POINTS.first().color
-    private var lastKnownTemperatureC: Float? = null
-    private var lastTemperatureReadAt: Long = 0L
+
+    // Poll independently. At 10% the LED fade interval is longer than a sensor interval.
+    private val readTemperature = object : Runnable {
+        override fun run() {
+            if (!isRunning) return
+            thermalReader.readCpuTemperatureC()?.let {
+                targetColor = colorForTemperature(quantizeToHalfDegree(it))
+            }
+            handler.postDelayed(this, TEMP_READ_INTERVAL_MS)
+        }
+    }
 
     private val updateRunnable = object : Runnable {
         override fun run() {
             if (!isRunning) return
 
-            val now = System.currentTimeMillis()
-            val latestTemperatureC = if (now - lastTemperatureReadAt >= TEMP_READ_INTERVAL_MS) {
-                lastTemperatureReadAt = now
-                thermalReader.readCpuTemperatureC() ?: lastKnownTemperatureC
-            } else {
-                lastKnownTemperatureC
-            }
-
-            if (latestTemperatureC != null) {
-                val quantizedTemperature = quantizeToHalfDegree(latestTemperatureC)
-                lastKnownTemperatureC = quantizedTemperature
-                targetColor = colorForTemperature(quantizedTemperature)
-            }
-
-            currentColor = lerpColor(currentColor, targetColor, COLOR_LERP_FACTOR)
-            currentBrightness = lerpBrightnessInt(currentBrightness, targetBrightness, BRIGHTNESS_LERP_FACTOR)
+            val timing = stepResolution
+            currentColor = lerpColor(currentColor, targetColor, timing.blend(COLOR_LERP_FACTOR), timing)
+            currentBrightness = lerpBrightnessInt(
+                currentBrightness, targetBrightness, timing.blend(BRIGHTNESS_LERP_FACTOR), timing
+            )
             applyLeds(currentColor, currentBrightness)
 
-            handler.postDelayed(this, adjustedAnimationDelay(UPDATE_INTERVAL_MS, targetBrightness))
+            handler.postDelayed(this, stepDelayMs(UPDATE_INTERVAL_MS, targetBrightness, timing))
         }
     }
 
@@ -83,14 +81,8 @@ class CpuTemperatureAnimation(
         if (isRunning) return
         isRunning = true
 
-        val initialTemperatureC = thermalReader.readCpuTemperatureC()
-        if (initialTemperatureC != null) {
-            val quantizedTemperature = quantizeToHalfDegree(initialTemperatureC)
-            lastKnownTemperatureC = quantizedTemperature
-            targetColor = colorForTemperature(quantizedTemperature)
-            currentColor = targetColor
-        }
-
+        readTemperature.run()
+        currentColor = targetColor
         currentBrightness = targetBrightness
         applyLeds(currentColor, currentBrightness)
         handler.post(updateRunnable)
@@ -99,6 +91,7 @@ class CpuTemperatureAnimation(
     override fun stop() {
         if (!isRunning) return
         isRunning = false
+        handler.removeCallbacks(readTemperature)
         handler.removeCallbacks(updateRunnable)
         currentBrightness = 0
         applyLeds(Color.BLACK, 0)

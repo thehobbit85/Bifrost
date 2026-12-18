@@ -6,6 +6,7 @@ import android.content.SharedPreferences
 import android.graphics.Color
 import com.moonbench.bifrost.animations.FadeTransitionAnimation
 import com.moonbench.bifrost.animations.LedAnimationType
+import com.moonbench.bifrost.animations.StepResolution
 import com.moonbench.bifrost.tools.PerformanceProfile
 import org.json.JSONArray
 import org.json.JSONObject
@@ -82,6 +83,7 @@ object HeimdallStartupManager {
             putExtra(LEDService.EXTRA_FADE_END_RIGHT_COLOR, preset.fadeEndRightColor)
             putExtra("brightness", preset.brightness)
             putExtra("speed", preset.speed)
+            putExtra(StepResolution.KEY, preset.stepResolution.percent)
             putExtra("smoothness", preset.smoothness)
             putExtra("sensitivity", preset.sensitivity)
             putExtra("saturationBoost", preset.saturationBoost)
@@ -182,6 +184,7 @@ object HeimdallStartupManager {
             fadeEndRightColor = obj.optInt("fadeEndRightColor", obj.optInt("fadeEndColor", FadeTransitionAnimation.DEFAULT_END_COLOR)),
             brightness = obj.optInt("brightness", 255),
             speed = obj.optDouble("speed", 0.5).toFloat(),
+            stepResolution = StepResolution.fromJson(obj),
             smoothness = obj.optDouble("smoothness", 0.5).toFloat(),
             sensitivity = obj.optDouble("sensitivity", 0.5).toFloat(),
             saturationBoost = obj.optDouble("saturationBoost", 0.0).toFloat(),
@@ -202,6 +205,7 @@ object HeimdallStartupManager {
         val fadeEndRightColor: Int,
         val brightness: Int,
         val speed: Float,
+        val stepResolution: StepResolution,
         val smoothness: Float,
         val sensitivity: Float,
         val saturationBoost: Float,

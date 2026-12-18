@@ -1495,6 +1495,52 @@
                     </LinearLayout>
 
                     <LinearLayout
+                        android:id="@+id/stepResolutionRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/bifrost_spacing_md"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:labelFor="@id/stepResolutionSeekBar"
+                                android:letterSpacing="0.1"
+                                android:text="@string/step_resolution_label"
+                                android:textColor="@color/bifrost_text_secondary"
+                                android:textSize="11sp" />
+
+                            <TextView
+                                android:id="@+id/stepResolutionValue"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textColor="@color/bifrost_text"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <SeekBar
+                            android:id="@+id/stepResolutionSeekBar"
+                            style="@style/BifrostSeekBar"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/step_resolution_hint"
+                            android:textColor="@color/bifrost_text_secondary"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
                         android:id="@+id/batteryPaletteRow"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"

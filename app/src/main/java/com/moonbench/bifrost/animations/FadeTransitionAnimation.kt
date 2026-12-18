@@ -29,8 +29,7 @@ class FadeTransitionAnimation(
     private var endRightColor: Int = initialEndRightColor
     private var targetBrightness: Int = 255
     private var speed: Float = 0.5f
-    private var progress = 0f
-    private var direction = 1
+    private val progress = FadeProgress()
 
     override fun setTargetColor(color: Int) {
         targetColor = color
@@ -60,8 +59,8 @@ class FadeTransitionAnimation(
         override fun run() {
             if (!running) return
 
-            val currentLeftColor = lerpColor(targetColor, endColor, progress)
-            val currentRightColor = lerpColor(targetRightColor, endRightColor, progress)
+            val currentLeftColor = lerpColor(targetColor, endColor, progress.value)
+            val currentRightColor = lerpColor(targetRightColor, endRightColor, progress.value)
 
             val globalScale = targetBrightness / 255f
 
@@ -80,18 +79,9 @@ class FadeTransitionAnimation(
                 leftTop = false, leftBottom = false,
                 rightTop = true, rightBottom = true)
 
-            val speedFactor = 0.01f + 0.04f * speed
-            progress += speedFactor * direction
-
-            if (progress >= 1f) {
-                progress = 1f
-                direction = -1
-            } else if (progress <= 0f) {
-                progress = 0f
-                direction = 1
-            }
-
-            handler.postDelayed(this, adjustedAnimationDelay(30L, targetBrightness))
+            val timing = stepResolution
+            progress.advance(speed, timing)
+            handler.postDelayed(this, stepDelayMs(30L, targetBrightness, timing))
         }
     }
 
@@ -115,4 +105,24 @@ class FadeTransitionAnimation(
         )
     }
 
+}
+
+internal class FadeProgress {
+    var value = 0f
+        private set
+    private var direction = 1
+
+    fun advance(speed: Float, resolution: StepResolution) {
+        val speedFactor = 0.01f + 0.04f * speed
+        value += speedFactor * direction * resolution.scale.toFloat()
+        // At coarse resolutions, discarding the portion beyond an endpoint can
+        // add hundreds of milliseconds per cycle. Keep the original 100% behavior.
+        if (value >= 1f) {
+            value = if (resolution == StepResolution.DEFAULT) 1f else 2f - value
+            direction = -1
+        } else if (value <= 0f) {
+            value = if (resolution == StepResolution.DEFAULT) 0f else -value
+            direction = 1
+        }
+    }
 }

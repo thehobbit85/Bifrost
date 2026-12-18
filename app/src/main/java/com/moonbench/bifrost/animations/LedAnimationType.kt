@@ -23,6 +23,13 @@ enum class LedAnimationType(
     CHASE(false, true, true, false, false),
     PIPBOY(false, true, false, false, false);
 
+    fun supportsStepResolution(breatheWhenCharging: Boolean, flashWhenReady: Boolean): Boolean =
+        when (this) {
+            BATTERY_INDICATOR -> breatheWhenCharging || flashWhenReady
+            BREATH, RAINBOW, FADE_TRANSITION, SPARKLE, PIPBOY, CPU_TEMPERATURE -> true
+            else -> false
+        }
+
     companion object {
         private val LEGACY_NAMES = mapOf("AMBILIGHT" to AMBIENT)
 
