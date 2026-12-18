@@ -1516,7 +1516,7 @@
                                 android:letterSpacing="0.1"
                                 android:text="@string/step_resolution_label"
                                 android:textColor="@color/bifrost_text_secondary"
-                                android:textSize="10sp" />
+                                android:textSize="11sp" />
 
                             <TextView
                                 android:id="@+id/stepResolutionValue"
@@ -1537,7 +1537,7 @@
                             android:layout_height="wrap_content"
                             android:text="@string/step_resolution_hint"
                             android:textColor="@color/bifrost_text_secondary"
-                            android:textSize="10sp" />
+                            android:textSize="11sp" />
                     </LinearLayout>
 
                     <LinearLayout
