@@ -45,9 +45,10 @@ class BreathAnimation(
         override fun run() {
             if (!running) return
 
-            val colorFactor = 0.05f + 0.45f * speed
-            currentColor = lerpColor(currentColor, targetColor, colorFactor)
-            currentRightColor = lerpColor(currentRightColor, targetRightColor, colorFactor)
+            val timing = stepResolution
+            val colorFactor = timing.blend(0.05f + 0.45f * speed)
+            currentColor = lerpColor(currentColor, targetColor, colorFactor, timing)
+            currentRightColor = lerpColor(currentRightColor, targetRightColor, colorFactor, timing)
 
             val globalScale = targetBrightness / 255f
 
@@ -72,9 +73,9 @@ class BreathAnimation(
                 rightTop = true, rightBottom = true)
 
             val speedFactor = 0.02 + 0.18 * speed
-            phase += speedFactor
+            phase += speedFactor * timing.scale
 
-            handler.postDelayed(this, adjustedAnimationDelay(30L, targetBrightness))
+            handler.postDelayed(this, stepDelayMs(30L, targetBrightness, timing))
         }
     }
 

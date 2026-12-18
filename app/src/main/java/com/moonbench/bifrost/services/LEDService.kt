@@ -58,6 +58,7 @@ import com.moonbench.bifrost.animations.RainbowAnimation
 import com.moonbench.bifrost.animations.RaveAnimation
 import com.moonbench.bifrost.animations.SparkleAnimation
 import com.moonbench.bifrost.animations.StaticAnimation
+import com.moonbench.bifrost.animations.StepResolution
 import com.moonbench.bifrost.animations.StrobeAnimation
 import com.moonbench.bifrost.external.ExternalCapture
 import com.moonbench.bifrost.external.ExternalOverrideState
@@ -199,6 +200,7 @@ class LEDService : Service() {
     private var currentRightColor: Int = Color.WHITE
     private var currentBrightness: Int = 255
     private var currentSpeed: Float = 0.5f
+    private var currentStepResolution = StepResolution.DEFAULT
     private var currentSmoothness: Float = 0.5f
     private var currentSensitivity: Float = 0.5f
     private var currentPhaseSeconds: Double = 0.0   // external phase-align hint (PIPBOY)
@@ -274,6 +276,7 @@ class LEDService : Service() {
         val rightColor: Int,
         val brightness: Int,
         val speed: Float,
+        val stepResolution: StepResolution,
         val smoothness: Float,
         val sensitivity: Float,
         val isAppProfileSuppressed: Boolean,
@@ -640,6 +643,9 @@ class LEDService : Service() {
         currentRightColor = rightColor
         currentBrightness = brightness
         currentSpeed = speed
+        currentStepResolution = StepResolution.fromPercent(
+            intent.getIntExtra(StepResolution.KEY, StepResolution.DEFAULT.percent)
+        )
         currentSmoothness = smoothness
         currentSensitivity = sensitivity
         isAppProfileSuppressed = false
@@ -687,6 +693,13 @@ class LEDService : Service() {
         Log.d(TAG, "handleUpdateParams: received update, appProfileEnabled=${appProfileManager.isEnabled}")
         isAppProfileSuppressed = false
         val animation = currentAnimation
+
+        if (intent.hasExtra(StepResolution.KEY)) {
+            currentStepResolution = StepResolution.fromPercent(
+                intent.getIntExtra(StepResolution.KEY, currentStepResolution.percent)
+            )
+            animation?.stepResolution = currentStepResolution
+        }
 
         if (intent.hasExtra("animationColor") || intent.hasExtra("animationRightColor")) {
             val newColor = intent.getIntExtra("animationColor", currentColor)
@@ -1264,6 +1277,7 @@ class LEDService : Service() {
         currentFadeEndRightColor = preset.fadeEndRightColor
         currentBrightness = preset.brightness
         currentSpeed = preset.speed
+        currentStepResolution = preset.stepResolution
         currentSmoothness = preset.smoothness
         currentSensitivity = preset.sensitivity
         currentSaturationBoost = preset.saturationBoost
@@ -1502,6 +1516,7 @@ class LEDService : Service() {
 
             animation.setTargetBrightness(brightness)
             animation.setSpeed(speed)
+            animation.stepResolution = currentStepResolution
             animation.setLerpStrength(smoothness)
             animation.setSensitivity(sensitivity)
             animation.setBreatheWhenCharging(currentBreatheWhenCharging)
@@ -1679,6 +1694,7 @@ class LEDService : Service() {
             currentRightColor = rightColor
             currentBrightness = intensity
             currentSpeed = speed
+            currentStepResolution = StepResolution.DEFAULT
             currentSmoothness = smoothness
             currentSensitivity = sensitivity
             currentPhaseSeconds = intent.getFloatExtra(EXTRA_EXTERNAL_PHASE_SECONDS, 0f).toDouble()
@@ -1702,6 +1718,7 @@ class LEDService : Service() {
         rightColor = currentRightColor,
         brightness = currentBrightness,
         speed = currentSpeed,
+        stepResolution = currentStepResolution,
         smoothness = currentSmoothness,
         sensitivity = currentSensitivity,
         isAppProfileSuppressed = isAppProfileSuppressed,
@@ -1856,6 +1873,7 @@ class LEDService : Service() {
             currentFadeEndRightColor = preset.fadeEndRightColor
             currentBrightness = brightness
             currentSpeed = preset.speed
+            currentStepResolution = preset.stepResolution
             currentSmoothness = preset.smoothness
             currentSensitivity = preset.sensitivity
             currentSaturationBoost = preset.saturationBoost
@@ -1978,6 +1996,7 @@ class LEDService : Service() {
             currentRightColor = snapshot.rightColor
             currentBrightness = snapshot.brightness
             currentSpeed = snapshot.speed
+            currentStepResolution = snapshot.stepResolution
             currentSmoothness = snapshot.smoothness
             currentSensitivity = snapshot.sensitivity
             isAppProfileSuppressed = snapshot.isAppProfileSuppressed

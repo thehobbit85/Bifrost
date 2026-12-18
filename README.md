@@ -83,6 +83,12 @@ Combines Ambient color sampling with Audio Reactive intensity for a hybrid effec
 - Automatically loads the **last selected preset** on app launch
 - Easy organization and quick switching
 
+### Step resolution
+
+Under **Animation Parameters**, adjust **Step Resolution** to change how many LED updates make up a fade. The slider starts at 10%, then runs from 25% to 500% in 25-point increments. At the default 100%, existing presets keep their original timing. At 200%, a breath uses twice as many steps at the same target speed. Higher settings can use more power.
+
+This setting is saved per preset for Breath, Rainbow, Fade Transition, Sparkle, Pip-Boy, and CPU Temperature. For Battery Indicator, turn on **Breathe When Charging** or **Cool Breathe When Ready** to show the slider. Both modes share the setting.
+
 ---
 
 ## Performance Profiles

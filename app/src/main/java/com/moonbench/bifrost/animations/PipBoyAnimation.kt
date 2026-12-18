@@ -212,9 +212,10 @@ class PipBoyAnimation(
             if (!running) return
 
             // Smoothly chase the target colour, same idiom as BreathAnimation.
-            val colorFactor = 0.2f
-            currentColor = lerpColor(currentColor, targetColor, colorFactor)
-            currentRightColor = lerpColor(currentRightColor, targetRightColor, colorFactor)
+            val timing = stepResolution
+            val colorFactor = timing.blend(0.2f)
+            currentColor = lerpColor(currentColor, targetColor, colorFactor, timing)
+            currentRightColor = lerpColor(currentRightColor, targetRightColor, colorFactor, timing)
 
             val t = (SystemClock.elapsedRealtime() - originMs) / 1000.0
 
@@ -271,7 +272,7 @@ class PipBoyAnimation(
                 )
             }
 
-            renderHandler?.postDelayed(this, adjustedAnimationDelay(TICK_MS, targetBrightness))
+            renderHandler?.postDelayed(this, stepDelayMs(TICK_MS, targetBrightness, timing))
         }
     }
 

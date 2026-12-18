@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.CancellationSignal
 import com.moonbench.bifrost.animations.FadeTransitionAnimation
 import com.moonbench.bifrost.animations.LedAnimationType
+import com.moonbench.bifrost.animations.StepResolution
 import com.moonbench.bifrost.plugins.ExternalGrant
 import com.moonbench.bifrost.plugins.LivePolicy
 import com.moonbench.bifrost.tools.PerformanceProfile
@@ -68,6 +69,7 @@ object PresetArchiveTransfer {
             presetJson.put("fadeEndRightColor", preset.fadeEndRightColor)
             presetJson.put("brightness", preset.brightness)
             presetJson.put("speed", preset.speed.toDouble())
+            presetJson.put(StepResolution.KEY, preset.stepResolution.percent)
             presetJson.put("smoothness", preset.smoothness.toDouble())
             presetJson.put("sensitivity", preset.sensitivity.toDouble())
             presetJson.put("saturationBoost", preset.saturationBoost.toDouble())
@@ -303,6 +305,7 @@ object PresetArchiveTransfer {
             fadeEndRightColor = obj.optInt("fadeEndRightColor", obj.optInt("fadeEndColor", FadeTransitionAnimation.DEFAULT_END_COLOR)),
             brightness = obj.optInt("brightness", 255).coerceIn(0, 255),
             speed = obj.optDouble("speed", 0.5).toFloat().coerceIn(0f, 1f),
+            stepResolution = StepResolution.fromJson(obj),
             smoothness = obj.optDouble("smoothness", 0.5).toFloat().coerceIn(0f, 1f),
             sensitivity = obj.optDouble("sensitivity", 0.5).toFloat().coerceIn(0f, 1f),
             saturationBoost = obj.optDouble("saturationBoost", 0.0).toFloat().coerceIn(0f, 1f),

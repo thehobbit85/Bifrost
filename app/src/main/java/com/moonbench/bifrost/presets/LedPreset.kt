@@ -2,6 +2,7 @@ package com.moonbench.bifrost
 
 import com.moonbench.bifrost.animations.FadeTransitionAnimation
 import com.moonbench.bifrost.animations.LedAnimationType
+import com.moonbench.bifrost.animations.StepResolution
 import com.moonbench.bifrost.tools.PerformanceProfile
 
 data class LedPreset(
@@ -34,5 +35,6 @@ data class LedPreset(
     val customEmoji: String? = null,
     val customImageFileName: String? = null,
     val appIconPackageName: String? = null,
-    val ownerPackage: String? = null
+    val ownerPackage: String? = null,
+    val stepResolution: StepResolution = StepResolution.DEFAULT
 )

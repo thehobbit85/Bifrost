@@ -84,26 +84,28 @@ class BatteryIndicatorAnimation(
                 applyLeds(targetColor, brightness)
                 handler.postDelayed(this, 500)
             } else if (shouldReadyBreathe()) {
-                val lerpFactor = 0.11f
+                val timing = stepResolution
+                val lerpFactor = timing.blend(0.11f)
                 val readyColor = calculateReadyBreatheColor()
-                currentColor = lerpColor(currentColor, readyColor, lerpFactor)
-                currentBrightness = lerpBrightnessInt(currentBrightness, targetBrightness, lerpFactor)
+                currentColor = lerpColor(currentColor, readyColor, lerpFactor, timing)
+                currentBrightness = lerpBrightnessInt(currentBrightness, targetBrightness, lerpFactor, timing)
 
                 val steadyBrightness = calculateReadySteadyBrightness(currentBrightness)
                 applyLeds(currentColor, steadyBrightness)
 
-                advanceBreathPhase(READY_BREATH_PHASE_STEP)
-                handler.postDelayed(this, adjustedAnimationDelay(16L, steadyBrightness))
+                advanceBreathPhase(READY_BREATH_PHASE_STEP * timing.scale)
+                handler.postDelayed(this, stepDelayMs(16L, steadyBrightness, timing))
             } else if (shouldBreathe()) {
-                val lerpFactor = 0.15f
-                currentColor = lerpColor(currentColor, targetColor, lerpFactor)
-                currentBrightness = lerpBrightnessInt(currentBrightness, targetBrightness, lerpFactor)
+                val timing = stepResolution
+                val lerpFactor = timing.blend(0.15f)
+                currentColor = lerpColor(currentColor, targetColor, lerpFactor, timing)
+                currentBrightness = lerpBrightnessInt(currentBrightness, targetBrightness, lerpFactor, timing)
 
                 val breathBrightness = calculateChargingBreathBrightness(currentBrightness)
                 applyLeds(currentColor, breathBrightness)
 
-                advanceBreathPhase(chargingPhaseStep)
-                handler.postDelayed(this, adjustedAnimationDelay(30L, breathBrightness))
+                advanceBreathPhase(chargingPhaseStep * timing.scale)
+                handler.postDelayed(this, stepDelayMs(30L, breathBrightness, timing))
             } else {
                 val lerpFactor = 0.15f
                 currentColor = lerpColor(currentColor, targetColor, lerpFactor)

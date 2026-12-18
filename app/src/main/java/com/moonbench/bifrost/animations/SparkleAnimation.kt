@@ -46,9 +46,10 @@ class SparkleAnimation(
         override fun run() {
             if (!running) return
 
-            val colorFactor = 0.05f + 0.45f * lerpStrength
-            currentColor = lerpColor(currentColor, targetColor, colorFactor)
-            currentRightColor = lerpColor(currentRightColor, targetRightColor, colorFactor)
+            val timing = stepResolution
+            val colorFactor = timing.blend(0.05f + 0.45f * lerpStrength)
+            currentColor = lerpColor(currentColor, targetColor, colorFactor, timing)
+            currentRightColor = lerpColor(currentRightColor, targetRightColor, colorFactor, timing)
 
             val leftR = Color.red(currentColor)
             val leftG = Color.green(currentColor)
@@ -60,12 +61,13 @@ class SparkleAnimation(
 
             val globalScale = targetBrightness / 255f
 
+            val sparkleChance = timing.blend(0.02f + 0.08f * lerpStrength)
+            val decay = 1f - timing.blend(0.1f)
             for (i in 0 until 4) {
-                val sparkleChance = 0.02f + 0.08f * lerpStrength
                 if (Random.nextFloat() < sparkleChance) {
                     ledBrightness[i] = Random.nextFloat()
                 } else {
-                    ledBrightness[i] *= 0.9f
+                    ledBrightness[i] *= decay
                 }
             }
 
@@ -90,7 +92,7 @@ class SparkleAnimation(
             ledController.setLedColor(r2, g2, b2, leftTop = false, leftBottom = false, rightTop = true, rightBottom = false)
             ledController.setLedColor(r3, g3, b3, leftTop = false, leftBottom = false, rightTop = false, rightBottom = true)
 
-            handler.postDelayed(this, adjustedAnimationDelay(50L, targetBrightness))
+            handler.postDelayed(this, stepDelayMs(50L, targetBrightness, timing))
         }
     }
 

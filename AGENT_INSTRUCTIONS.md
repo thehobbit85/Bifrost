@@ -4,6 +4,7 @@ This document contains instructions for autonomous coding agents.
 2. adhere to NASA coding standards
 3. ensure that this application consumes minimal overhead
   a. prioritize stability and performance over feature-richness
+  b. when changing LED step resolution, scale both the phase advance and the timer interval. Carry fractional milliseconds across updates so high settings stay distinct.
 4. ensure that lessons learned and regressions to be avoided are added to this document
 5. preserve divergent material when merging from upstream
 6. 

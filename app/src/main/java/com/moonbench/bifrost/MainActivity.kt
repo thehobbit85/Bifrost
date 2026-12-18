@@ -65,6 +65,7 @@ import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import com.moonbench.bifrost.animations.FadeTransitionAnimation
 import com.moonbench.bifrost.animations.LedAnimationType
+import com.moonbench.bifrost.animations.StepResolution
 import com.moonbench.bifrost.external.ExternalApiGate
 import com.moonbench.bifrost.services.AppProfileManager
 import com.moonbench.bifrost.services.BifrostAccessibilityService
@@ -139,6 +140,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var cpuHotColorButton: MaterialButton
     private lateinit var brightnessSeekBar: SeekBar
     private lateinit var speedSeekBar: SeekBar
+    private lateinit var stepResolutionSeekBar: SeekBar
     private lateinit var smoothnessSeekBar: SeekBar
     private lateinit var sensitivitySeekBar: SeekBar
     private lateinit var saturationBoostSeekBar: SeekBar
@@ -306,6 +308,7 @@ class MainActivity : AppCompatActivity() {
     private var selectedCpuHotColorOverride: Int? = null
     private var selectedBrightness: Int = 255
     private var selectedSpeed: Float = 0.5f
+    private val selectedStepResolution get() = StepResolution.options[stepResolutionSeekBar.progress]
     private var selectedSmoothness: Float = 0.5f
     private var selectedSensitivity: Float = 0.5f
     private var selectedSaturationBoost: Float = 0.0f
@@ -741,6 +744,7 @@ class MainActivity : AppCompatActivity() {
         cpuHotColorButton = findViewById(R.id.cpuHotColorButton)
         brightnessSeekBar = findViewById(R.id.brightnessSeekBar)
         speedSeekBar = findViewById(R.id.speedSeekBar)
+        stepResolutionSeekBar = findViewById(R.id.stepResolutionSeekBar)
         smoothnessSeekBar = findViewById(R.id.smoothnessSeekBar)
         sensitivitySeekBar = findViewById(R.id.sensitivitySeekBar)
         saturationBoostSeekBar = findViewById(R.id.saturationBoostSeekBar)
@@ -792,6 +796,7 @@ class MainActivity : AppCompatActivity() {
         setupColorButton()
         setupBrightnessSeekBar()
         setupSpeedSeekBar()
+        setupStepResolutionSeekBar()
         setupSmoothnessSeekBar()
         setupSensitivitySeekBar()
         setupSaturationBoostSeekBar()
@@ -2903,6 +2908,35 @@ class MainActivity : AppCompatActivity() {
             })
     }
 
+    private fun setupStepResolutionSeekBar() {
+        val value = findViewById<TextView>(R.id.stepResolutionValue)
+        fun updateLabel() {
+            val resolution = selectedStepResolution
+            val format = if (resolution == StepResolution.DEFAULT) {
+                R.string.step_resolution_default
+            } else {
+                R.string.step_resolution_value
+            }
+            value.text = getString(format, resolution.percent)
+            stepResolutionSeekBar.stateDescription = value.text
+        }
+
+        stepResolutionSeekBar.max = StepResolution.options.lastIndex
+        stepResolutionSeekBar.progress = StepResolution.options.indexOf(StepResolution.DEFAULT)
+        updateLabel()
+        stepResolutionSeekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
+                updateLabel()
+                if (fromUser && LEDService.isRunning && !serviceController.isServiceTransitioning && !isUpdatingFromPreset) {
+                    sendLiveUpdateToLedService()
+                }
+            }
+
+            override fun onStartTrackingTouch(seekBar: SeekBar) {}
+            override fun onStopTrackingTouch(seekBar: SeekBar) {}
+        })
+    }
+
     private fun setupSmoothnessSeekBar() {
         smoothnessSeekBar.max = 100
         smoothnessSeekBar.progress = (selectedSmoothness * 100).toInt()
@@ -3037,6 +3071,7 @@ class MainActivity : AppCompatActivity() {
         breatheWhenChargingSwitch.setOnCheckedChangeListener { _, isChecked ->
             if (serviceController.isServiceTransitioning || isUpdatingFromPreset) return@setOnCheckedChangeListener
             selectedBreatheWhenCharging = isChecked
+            updateParameterVisibility()
             if (LEDService.isRunning && !serviceController.isServiceTransitioning && !isUpdatingFromPreset) {
                 sendLiveUpdateToLedService()
             }
@@ -3063,6 +3098,7 @@ class MainActivity : AppCompatActivity() {
         flashWhenReadySwitch.setOnCheckedChangeListener { _, isChecked ->
             if (serviceController.isServiceTransitioning || isUpdatingFromPreset) return@setOnCheckedChangeListener
             selectedFlashWhenReady = isChecked
+            updateParameterVisibility()
             if (LEDService.isRunning && !serviceController.isServiceTransitioning && !isUpdatingFromPreset) {
                 sendLiveUpdateToLedService()
             }
@@ -3465,6 +3501,7 @@ class MainActivity : AppCompatActivity() {
             fadeEndRightColor = selectedFadeEndRightColor,
             brightness = selectedBrightness,
             speed = selectedSpeed,
+            stepResolution = selectedStepResolution,
             smoothness = selectedSmoothness,
             sensitivity = selectedSensitivity,
             saturationBoost = selectedSaturationBoost,
@@ -3499,6 +3536,7 @@ class MainActivity : AppCompatActivity() {
                     fadeEndRightColor = selectedFadeEndRightColor,
                     brightness = selectedBrightness,
                     speed = selectedSpeed,
+                    stepResolution = selectedStepResolution,
                     smoothness = selectedSmoothness,
                     sensitivity = selectedSensitivity,
                     saturationBoost = selectedSaturationBoost,
@@ -3552,6 +3590,7 @@ class MainActivity : AppCompatActivity() {
                 brightnessSeekBar.progress = selectedBrightness
                 val progress = (selectedSpeed * 100).toInt()
                 speedSeekBar.progress = progress
+                stepResolutionSeekBar.progress = StepResolution.options.indexOf(preset.stepResolution)
                 smoothnessSeekBar.progress = progress
                 sensitivitySeekBar.progress = (selectedSensitivity * 100).toInt()
                 saturationBoostSeekBar.progress = (selectedSaturationBoost * 100).toInt()
@@ -3998,6 +4037,9 @@ class MainActivity : AppCompatActivity() {
         val needsColor = selectedAnimationType.needsColorSelection
         val needsProfile = selectedAnimationType.needsMediaProjection
         val needsSpeed = selectedAnimationType.supportsSpeed
+        val needsStepResolution = selectedAnimationType.supportsStepResolution(
+            selectedBreatheWhenCharging, selectedFlashWhenReady
+        )
         val needsSmoothness = selectedAnimationType.supportsSmoothness
         val needsSensitivity = selectedAnimationType.supportsAudioSensitivity
         val needsSaturationBoost = selectedAnimationType == LedAnimationType.AMBIENT ||
@@ -4034,7 +4076,11 @@ class MainActivity : AppCompatActivity() {
         }
 
         performanceCard.visibility = if (needsProfile) View.VISIBLE else View.GONE
-        animationCard.visibility = if (needsSpeed || needsSmoothness || needsSensitivity || needsSaturationBoost || needsCustomSampling || needsSingleColor || needsBreatheWhenCharging || needsChargingSpeedIndicator || needsFlashWhenReady || needsBatteryPalette || needsCpuPalette) View.VISIBLE else View.GONE
+        animationCard.visibility = if (needsSpeed || needsStepResolution || needsSmoothness ||
+            needsSensitivity || needsSaturationBoost || needsCustomSampling || needsSingleColor ||
+            needsBreatheWhenCharging || needsChargingSpeedIndicator || needsFlashWhenReady ||
+            needsBatteryPalette || needsCpuPalette
+        ) View.VISIBLE else View.GONE
 
         if (animationCard.visibility == View.VISIBLE) {
             val speedLabel = findViewById<View>(R.id.speedLabel)
@@ -4053,6 +4099,7 @@ class MainActivity : AppCompatActivity() {
 
             speedLabel?.visibility = if (needsSpeed || needsSmoothness) View.VISIBLE else View.GONE
             speedSeekBar.visibility = if (needsSpeed || needsSmoothness) View.VISIBLE else View.GONE
+            findViewById<View>(R.id.stepResolutionRow).visibility = if (needsStepResolution) View.VISIBLE else View.GONE
 
             smoothnessLabel?.visibility = View.GONE
             smoothnessSeekBar.visibility = View.GONE
@@ -4272,6 +4319,7 @@ class MainActivity : AppCompatActivity() {
             putExtra(LEDService.EXTRA_FADE_END_RIGHT_COLOR, selectedFadeEndRightColor)
             putExtra("brightness", selectedBrightness)
             putExtra("speed", selectedSpeed)
+            putExtra(StepResolution.KEY, selectedStepResolution.percent)
             putExtra("smoothness", selectedSmoothness)
             putExtra("sensitivity", selectedSensitivity)
             putExtra("saturationBoost", selectedSaturationBoost)
@@ -4344,6 +4392,7 @@ class MainActivity : AppCompatActivity() {
             putExtra(LEDService.EXTRA_FADE_END_RIGHT_COLOR, selectedFadeEndRightColor)
             putExtra("brightness", selectedBrightness)
             putExtra("speed", selectedSpeed)
+            putExtra(StepResolution.KEY, selectedStepResolution.percent)
             putExtra("smoothness", selectedSmoothness)
             putExtra("sensitivity", selectedSensitivity)
             putExtra("saturationBoost", selectedSaturationBoost)

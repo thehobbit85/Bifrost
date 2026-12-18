@@ -6,6 +6,7 @@ import android.net.Uri
 import android.util.Log
 import com.moonbench.bifrost.LedPreset
 import com.moonbench.bifrost.PresetArchiveTransfer
+import com.moonbench.bifrost.animations.StepResolution
 import com.moonbench.bifrost.external.ExternalProfileStore
 import com.moonbench.bifrost.services.AppProfileManager
 import org.json.JSONArray
@@ -128,6 +129,7 @@ object PluginInstaller {
         put("fadeEndRightColor", p.fadeEndRightColor)
         put("brightness", p.brightness)
         put("speed", p.speed.toDouble())
+        put(StepResolution.KEY, p.stepResolution.percent)
         put("smoothness", p.smoothness.toDouble())
         put("sensitivity", p.sensitivity.toDouble())
         put("saturationBoost", p.saturationBoost.toDouble())
